@@ -99,32 +99,6 @@ input:focus,select:focus{border-color:var(--accent2)}
 .keys .special{background:#414a60}
 .keys .equals{background:#13a87c}
 
-/* INTERMEDIATE GATE SCREENS */
-.gateContainer{
- max-width:800px;margin:50px auto;padding:32px 24px;
- background:var(--panel);border:1px solid var(--border);
- border-radius:24px;box-shadow:0 25px 70px #0009;
- text-align:center;
-}
-.gateTag{
- display:inline-block;padding:5px 12px;border-radius:99px;
- background:#263249;color:var(--accent2);font-size:12px;
- font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:15px;
-}
-.gateContainer h1{font-size:32px;margin:10px 0 15px}
-.gateContainer p{color:var(--muted);max-width:550px;margin:0 auto 25px;line-height:1.6}
-.gateCardGrid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:16px;margin:25px 0;text-align:left;
-}
-.gateCard{
- background:var(--card);border:1px solid var(--border);
- border-radius:16px;padding:20px;
-}
-.gateCard h3{margin:0 0 8px;font-size:17px;color:#fff}
-.gateCard p{font-size:13px;margin:0;color:var(--muted)}
-.gateActions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:20px}
-
 /* ARCADE */
 header{
  display:flex;align-items:center;justify-content:space-between;
@@ -282,60 +256,6 @@ footer{text-align:center;color:#68738b;padding:35px;font-size:12px}
     <button class="shortcut" onclick="showPage('books')"><b>📚 Book picks</b><span>Good reads for curious minds</span></button>
    </div>
   </aside>
- </div>
-</section>
-
-<!-- GATE STAGE 2 SCREEN -->
-<section id="gate-stage2" class="page">
- <nav class="pageNav" aria-label="Main navigation">
-  <a class="navBrand" href="#home" onclick="showPage('home');return false">✦ VAULT ALPHA</a>
-  <div class="navLinks"><button onclick="exitToCalc()">⌂ Calculator</button></div>
- </nav>
- <div class="gateContainer">
-  <span class="gateTag">Checkpoint 1 Passed</span>
-  <h1>Vault Alpha: Level 2 Cleared</h1>
-  <p>Password <b>2483</b> recognized. You have unlocked checkpoint 2.</p>
-  <div class="gateCardGrid">
-   <div class="gateCard">
-    <h3>Next Security Level</h3>
-    <p>Return to the calculator and enter step 3 access key <b>3842</b>.</p>
-   </div>
-   <div class="gateCard">
-    <h3>Session Status</h3>
-    <p>Security Clearance: <b style="color:#78dc9b">Tier 2 Active</b><br>Progress: Step 2 of 8</p>
-   </div>
-  </div>
-  <div class="gateActions">
-   <button onclick="continueSteps(3, 'Stage 2 cleared. Enter step 3 passcode.')">Enter Step 3 Key →</button>
-   <button class="secondary" onclick="exitToCalc()">Return to Calculator</button>
-  </div>
- </div>
-</section>
-
-<!-- GATE FINAL SCREEN (Unlocked after step 8) -->
-<section id="gate-stage8" class="page">
- <nav class="pageNav" aria-label="Main navigation">
-  <a class="navBrand" href="#home" onclick="showPage('home');return false">✦ CENTRAL TERMINAL</a>
-  <div class="navLinks"><button onclick="exitToCalc()">⌂ Calculator</button></div>
- </nav>
- <div class="gateContainer">
-  <span class="gateTag" style="color:#83e5a3">Access Granted</span>
-  <h1>Central Terminal: All 8 Gates Cleared</h1>
-  <p>Final passcode <b>5</b> verified. All 8 verification checkpoints have been solved. You are ready to launch the full arcade library.</p>
-  <div class="gateCardGrid">
-   <div class="gateCard">
-    <h3>Arcade Ready</h3>
-    <p>Proceed straight into your arcade games repository.</p>
-   </div>
-   <div class="gateCard">
-    <h3>Direct Access</h3>
-    <p>Your authentication tokens are validated for this browser session.</p>
-   </div>
-  </div>
-  <div class="gateActions">
-   <button onclick="enterArcade()">Launch Arcade 🚀</button>
-   <button class="secondary" onclick="exitToCalc()">Lock & Return</button>
-  </div>
  </div>
 </section>
 
@@ -525,20 +445,8 @@ let currentGame=null;
 let customLogo="";
 let quickCalc=true;
 
-// 8-Step Passcodes definition
-const PASSCODES = [
-  "2013", // Step 1
-  "2483", // Step 2
-  "3842", // Step 3
-  "1",    // Step 4
-  "2",    // Step 5
-  "3",    // Step 6
-  "4",    // Step 7
-  "5"     // Step 8
-];
-
-// Current gate stage: 1 to 8
-let gateStage = 1;
+const PASSCODE="2483";
+let gateStage=1; // 1 = locked, 2 = unlocked
 
 const defaults={
  siteName:"Bored Games",
@@ -563,14 +471,9 @@ function showPage(id){
  if(id==="settings")loadSettingsIntoForm();
 }
 
-function updateDisplay(){ 
- $("display").textContent=expression||"0"; 
- const badge = $("calcBadge");
- if(gateStage > 1) {
-   badge.textContent = `Passcode ${gateStage} of 8 Required`;
- } else {
-   badge.textContent = "";
- }
+function updateDisplay(){
+ $("display").textContent=expression||"0";
+ $("calcBadge").textContent=gateStage===1?"":"Unlocked";
 }
 
 function append(value){
@@ -581,34 +484,12 @@ function append(value){
 }
 
 function checkCodes(){
- const currentTargetCode = PASSCODES[gateStage - 1];
- if(expression === currentTargetCode){
-  expression = "";
-  if(gateStage === 1){
-   gateStage = 2;
-   updateDisplay();
-   $("calcNote").textContent = "Step 1 cleared. Enter passcode 2.";
-  } else if(gateStage === 2){
-   gateStage = 3;
-   updateDisplay();
-   showPage("gate-stage2");
-  } else if(gateStage >= 3 && gateStage <= 7){
-   gateStage++;
-   updateDisplay();
-   $("calcNote").textContent = `Step ${gateStage - 1} cleared. Enter step ${gateStage} passcode.`;
-  } else if(gateStage === 8){
-   updateDisplay();
-   showPage("gate-stage8");
-  }
+ if(expression===PASSCODE){
+  expression="";
+  gateStage=2;
+  updateDisplay();
+  enterArcade();
  }
-}
-
-function continueSteps(stage, noteText){
- gateStage = stage;
- expression = "";
- updateDisplay();
- showPage("home");
- $("calcNote").textContent = noteText;
 }
 
 function enterArcade(){
@@ -617,10 +498,10 @@ function enterArcade(){
 }
 
 function exitToCalc(){
- gateStage = 1;
- expression = "";
+ gateStage=1;
+ expression="";
  updateDisplay();
- $("calcNote").textContent = "A handy calculator for quick sums.";
+ $("calcNote").textContent="A handy calculator for quick sums.";
  showPage("home");
 }
 
@@ -688,18 +569,18 @@ function applySettings(){
  $("brandName").innerHTML=`${s.siteName.toUpperCase()}`;
  $("welcomeTitle").textContent="Welcome to "+s.siteName+".";
  $("footerName").textContent=s.siteName.toUpperCase()+" · GAME LIBRARY";
- 
+
  quickCalc=s.quickCalc!==false;
  $("quickCalcToggle").classList.toggle("on",quickCalc);
  $("quickCalcToggle").setAttribute("aria-checked",String(quickCalc));
- 
+
  $("brandLogo").style.display=customLogo?"block":"none";
  if(customLogo)$("brandLogo").src=customLogo;
  $("favicon").href=customLogo||defaultFavicon;
 
  const existingBtn=$("quickCalcButton");
  if(existingBtn) existingBtn.remove();
- 
+
  if(quickCalc){
   const btn=document.createElement("button");
   btn.id="quickCalcButton";
@@ -709,7 +590,7 @@ function applySettings(){
   $("arcadeHeaderButtons").appendChild(btn);
  }
 }
-const defaultFavicon="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3Ctext y='.9em' font-size='85'%3E%F0%9F%A7%AE%3C/text%3E%3C/svg%3E";
+const defaultFavicon="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='85'%3E%F0%9F%A7%AE%3C/text%3E%3C/svg%3E";
 
 function loadSettingsIntoForm(){
  const s=readSettings();
@@ -883,4 +764,4 @@ updateDisplay();
 applySettings();
 </script>
 </body>
-</html>
+</html>   
